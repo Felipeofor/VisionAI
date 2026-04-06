@@ -67,7 +67,6 @@ const STATE_CONFIG: Record<
   { label: string; color: string; icon: string }
 > = {
   idle:      { label: 'Listo',       color: COLORS.textSecondary, icon: '●' },
-  recording: { label: 'Escuchando',  color: COLORS.danger,        icon: '⏺' },
   analyzing: { label: 'Analizando',  color: COLORS.primary,       icon: '◌' },
   speaking:  { label: 'Respondiendo',color: COLORS.success,       icon: '◆' },
   error:     { label: 'Error',       color: COLORS.danger,        icon: '⚠' },
@@ -91,16 +90,7 @@ export default function HomeScreen() {
   const cameraRef = useRef<CameraView>(null);
   const [camPermission, requestCamPermission] = useCameraPermissions();
 
-  const {
-    appState,
-    message,
-    isContinuous,
-    startVoice,
-    stopVoice,
-    cancelVoice,
-    toggleContinuous,
-    stopSpeaking,
-  } = useVisionAI(cameraRef);
+  const { appState, message, capture, stopSpeaking } = useVisionAI(cameraRef);
 
   // ── Permisos de cámara ──────────────────────────────────────────────────────
   if (!camPermission) {
@@ -121,15 +111,7 @@ export default function HomeScreen() {
     );
   }
 
-  // ── Estado del botón principal ─────────────────────────────────────────────
-  const isRecording = appState === 'recording';
   const isBusy = appState === 'analyzing' || appState === 'speaking';
-
-  const voiceButtonLabel = isRecording
-    ? 'Suelta para enviar tu pregunta'
-    : isBusy
-    ? 'Procesando...'
-    : 'Mantén presionado para hacer una pregunta';
 
   return (
     <View style={styles.container}>
@@ -161,7 +143,7 @@ export default function HomeScreen() {
           accessibilityLabel={`Descripción: ${message}`}
           accessibilityLiveRegion="polite"
         >
-          <Text style={styles.messageText} numberOfLines={6}>
+          <Text style={styles.messageText}>
             {message}
           </Text>
           {/* Botón para parar TTS */}
@@ -183,64 +165,29 @@ export default function HomeScreen() {
         {/* ─── Controles ──────────────────────────────────────────────────── */}
         <View style={styles.controls}>
 
-          {/* Botón modo continuo */}
-          <TouchableOpacity
-            style={[
-              styles.toggleButton,
-              isContinuous && styles.toggleButtonActive,
-            ]}
-            onPress={toggleContinuous}
-            disabled={isRecording}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: isContinuous }}
-            accessibilityLabel={
-              isContinuous
-                ? 'Modo automático activado. Toca para desactivar'
-                : 'Modo automático desactivado. Toca para activar'
-            }
-            accessibilityHint="En modo automático, la app describe el entorno continuamente"
-          >
-            <Text style={[styles.toggleIcon, isContinuous && styles.toggleIconActive]}>
-              {isContinuous ? '⏸' : '▶'}
-            </Text>
-            <Text style={[styles.toggleText, isContinuous && styles.toggleTextActive]}>
-              MODO AUTO{'\n'}
-              <Text style={styles.toggleSubText}>
-                {isContinuous ? 'ACTIVO' : 'INACTIVO'}
-              </Text>
-            </Text>
-          </TouchableOpacity>
-
-          {/* Botón principal de voz */}
+          {/* Botón principal de captura */}
           <TouchableOpacity
             style={[
               styles.voiceButton,
-              isRecording && styles.voiceButtonRecording,
               isBusy && styles.voiceButtonBusy,
             ]}
-            onPressIn={startVoice}
-            onPressOut={stopVoice}
-            onLongPress={() => {/* ya manejado por onPressIn */}}
-            delayLongPress={10000}
-            disabled={isBusy && !isRecording}
+            onPress={capture}
+            disabled={isBusy}
             accessibilityRole="button"
-            accessibilityLabel={voiceButtonLabel}
-            accessibilityHint="Mantén presionado para hablar, suelta para enviar"
+            accessibilityLabel="Capturar y describir el entorno"
+            accessibilityHint="Toca para tomar una foto y escuchar la descripción del entorno"
             accessible={true}
           >
             <Text style={styles.voiceButtonIcon}>
-              {isRecording ? '🔴' : isBusy ? '⏳' : '🎤'}
+              {isBusy ? '⏳' : '📷'}
             </Text>
             <Text style={styles.voiceButtonText}>
-              {isRecording
-                ? 'ESCUCHANDO...'
-                : isBusy
-                ? 'UN MOMENTO...'
-                : 'HABLAR'}
+              {appState === 'analyzing'
+                ? 'ANALIZANDO...'
+                : appState === 'speaking'
+                ? 'DESCRIBIENDO...'
+                : 'CAPTURAR'}
             </Text>
-            {!isRecording && !isBusy && (
-              <Text style={styles.voiceButtonHint}>mantén presionado</Text>
-            )}
           </TouchableOpacity>
 
         </View>
@@ -248,12 +195,10 @@ export default function HomeScreen() {
         {/* ─── Pie con instrucciones ───────────────────────────────────────── */}
         <View
           style={styles.footer}
-          accessibilityLabel="Instrucciones: Usa el botón HABLAR para preguntar. El modo auto describe el entorno constantemente."
+          accessibilityLabel="Toca el botón CAPTURAR para tomar una foto y escuchar la descripción del entorno."
         >
           <Text style={styles.footerText}>
-            {isRecording
-              ? 'Suelta para enviar tu pregunta'
-              : '🎤 Mantén HABLAR para preguntar · ▶ Activa el modo auto'}
+            {'📷 Toca CAPTURAR para describir el entorno'}
           </Text>
         </View>
 

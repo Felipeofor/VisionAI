@@ -82,7 +82,7 @@ export async function analyzeWithGemini(
       },
     ],
     generationConfig: {
-      maxOutputTokens: 300,
+      maxOutputTokens: 1024,
       temperature: 0.4,
       topP: 0.9,
     },

@@ -4,21 +4,23 @@
  */
 
 import { Audio } from 'expo-av';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 
-// Opciones de grabación: M4A/AAC en ambas plataformas
+// Opciones de grabación: M4A/AAC en ambas plataformas.
+// Se usan valores numéricos directos para evitar que los enums de expo-av
+// sean undefined en runtime tras la migración a v16 (SDK 54).
 const RECORDING_OPTIONS: Audio.RecordingOptions = {
   android: {
     extension: '.m4a',
-    outputFormat: Audio.AndroidOutputFormat.MPEG_4,
-    audioEncoder: Audio.AndroidAudioEncoder.AAC,
+    outputFormat: 2,  // MPEG_4 = 2
+    audioEncoder: 3,  // AAC = 3
     sampleRate: 16000,
     numberOfChannels: 1,
     bitRate: 64000,
   },
   ios: {
     extension: '.m4a',
-    audioQuality: Audio.IOSAudioQuality.MEDIUM,
+    audioQuality: 96, // IOSAudioQuality.MEDIUM = 96
     sampleRate: 16000,
     numberOfChannels: 1,
     bitRate: 64000,
@@ -77,23 +79,23 @@ export async function stopRecording(): Promise<AudioResult | null> {
   activeRecording = null;
 
   try {
+    // Obtener duración ANTES de detener (mientras isRecording es true,
+    // durationMillis ya refleja el tiempo grabado correctamente).
     const status = await recording.getStatusAsync();
+    const durationMs = (status as any).durationMillis ?? 1000;
+
     await recording.stopAndUnloadAsync();
 
     const uri = recording.getURI();
     if (!uri) return null;
 
-    // Leer como base64
+    // Leer como base64 usando string literal (EncodingType es undefined en SDK 54).
     const base64 = await FileSystem.readAsStringAsync(uri, {
-      encoding: FileSystem.EncodingType.Base64,
+      encoding: 'base64' as any,
     });
 
     // Limpiar archivo temporal
     await FileSystem.deleteAsync(uri, { idempotent: true });
-
-    const durationMs = status.isRecording
-      ? 0
-      : (status as { durationMillis?: number }).durationMillis ?? 0;
 
     return {
       base64,
