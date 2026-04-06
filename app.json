@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "VisionAI",
+    "slug": "vision-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "visionai",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.visionai.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "VisionAI necesita acceso a la cámara para describir el entorno y ayudarte a navegar.",
+        "NSMicrophoneUsageDescription": "VisionAI necesita acceso al micrófono para escuchar tus preguntas por voz.",
+        "NSSpeechRecognitionUsageDescription": "VisionAI usa reconocimiento de voz para entender tus preguntas."
+      }
+    },
+    "android": {
+      "package": "com.visionai.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "VisionAI necesita acceso a la cámara para describir el entorno y ayudarte a navegar.",
+          "microphonePermission": "VisionAI necesita acceso al micrófono para escuchar tus preguntas por voz.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "VisionAI necesita acceso al micrófono para escuchar tus preguntas por voz."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
